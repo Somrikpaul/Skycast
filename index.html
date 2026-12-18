@@ -130,9 +130,13 @@ async function searchWeather() {
     );
 
     const data = await response.json();
-    const w = data.current;
-    const code = w.weather_code;
 
+if (!response.ok || data.error || !data.current) {
+  throw new Error(data.reason || "Weather data unavailable. Please try again.");
+}
+
+const w = data.current;
+const code = w.weather_code;
     let condition = "Clear sky";
     let icon = "☀️";
 
