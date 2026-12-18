@@ -188,5 +188,14 @@ for (let i = 0; i < 5; i++) {
 
 searchWeather();
 </script>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./service-worker.js")
+      .then(() => console.log("SkyCast is ready!"))
+      .catch(error => console.log("Service Worker error:", error));
+  });
+}
+</script>
 </body>
 </html>
