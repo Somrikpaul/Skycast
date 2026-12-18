@@ -141,14 +141,14 @@ if (!response.ok || data.error || !data.current) {
 const w = data.current;
 const code = w.weather_code;
     let condition = "Clear sky";
-    let icon = "☀️";
+    let icon = "sun";
 
-    if ([1,2].includes(code)) { condition = "Partly cloudy"; icon = "🌤️"; }
-    else if (code === 3) { condition = "Overcast"; icon = "☁️"; }
-    else if ([45,48].includes(code)) { condition = "Foggy"; icon = "🌫️"; }
-    else if ([51,53,55,61,63,65,80,81,82].includes(code)) { condition = "Rainy"; icon = "🌧️"; }
-    else if ([71,73,75,77,85,86].includes(code)) { condition = "Snowy"; icon = "❄️"; }
-    else if ([95,96,99].includes(code)) { condition = "Thunderstorm"; icon = "⛈️"; }
+    if ([1,2].includes(code)) { condition = "Partly cloudy"; icon = "SUN"; }
+else if (code === 3) { condition = "Overcast"; icon = "CLOUD"; }
+else if ([45,48].includes(code)) { condition = "Foggy"; icon = "FOG"; }
+else if ([51,53,55,61,63,65,80,81,82].includes(code)) { condition = "Rainy"; icon = "RAIN"; }
+else if ([71,73,75,77,85,86].includes(code)) { condition = "Snowy"; icon = "SNOW"; }
+else if ([95,96,99].includes(code)) { condition = "Thunderstorm"; icon = "STORM"; }
 
     document.getElementById("place").textContent =
       location.name + (location.country ? ", " + location.country : "");
