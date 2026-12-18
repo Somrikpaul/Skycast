@@ -1,0 +1,9 @@
+{
+  "name": "SkyCast - Weather",
+  "short_name": "SkyCast",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#101827",
+  "theme_color": "#101827",
+  "description": "Check current weather and a 5-day forecast."
+}
