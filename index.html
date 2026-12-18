@@ -1,0 +1,166 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SkyCast - Weather</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: linear-gradient(135deg,#102b50,#287bb5);
+  color: white;
+  min-height: 100vh;
+  padding: 25px 15px;
+}
+.container {
+  max-width: 600px;
+  margin: auto;
+}
+h1 { text-align: center; font-size: 38px; }
+.subtitle { text-align: center; color: #d6eaff; }
+.search {
+  display: flex;
+  gap: 8px;
+  margin: 30px 0;
+}
+input {
+  flex: 1;
+  min-width: 0;
+  padding: 14px;
+  border: 0;
+  border-radius: 12px;
+  font-size: 16px;
+}
+button {
+  border: 0;
+  border-radius: 12px;
+  padding: 14px;
+  background: #ffcf5c;
+  color: #172d4c;
+  font-weight: bold;
+  cursor: pointer;
+}
+.card {
+  background: rgba(255,255,255,.14);
+  border: 1px solid rgba(255,255,255,.2);
+  border-radius: 22px;
+  padding: 25px;
+  text-align: center;
+}
+.city { font-size: 25px; }
+.icon { font-size: 65px; margin: 12px; }
+.temp { font-size: 65px; font-weight: bold; }
+.condition { font-size: 20px; }
+.details {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 20px;
+}
+.detail {
+  background: rgba(255,255,255,.12);
+  padding: 16px;
+  border-radius: 14px;
+}
+#status { text-align: center; margin: 15px; }
+footer { text-align: center; margin-top: 30px; color: #d6eaff; font-size: 12px; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>☀️ SkyCast</h1>
+  <p class="subtitle">Your weather, beautifully presented.</p>
+
+  <div class="search">
+    <input id="city" placeholder="Enter a city..." value="Bhubaneswar">
+    <button onclick="searchWeather()">Search</button>
+  </div>
+
+  <p id="status">Welcome to SkyCast!</p>
+
+  <div class="card">
+    <div class="city" id="place">Bhubaneswar</div>
+    <div class="icon" id="icon">🌤️</div>
+    <div class="temp" id="temp">--°</div>
+    <div class="condition" id="condition">Loading weather...</div>
+    <div class="details">
+      <div class="detail">💧 Humidity<br><b id="humidity">--%</b></div>
+      <div class="detail">💨 Wind<br><b id="wind">-- km/h</b></div>
+    </div>
+  </div>
+
+  <footer>
+    Weather data by Open-Meteo · <a href="https://open-meteo.com/" style="color:white">Attribution</a>
+    <br>Created by Somrik
+  </footer>
+</div>
+
+<script>
+async function searchWeather() {
+  const city = document.getElementById("city").value.trim();
+  const status = document.getElementById("status");
+
+  if (!city) {
+    status.textContent = "Please enter a city name.";
+    return;
+  }
+
+  status.textContent = "Searching for " + city + "...";
+
+  try {
+    const geo = await fetch(
+      "https://geocoding-api.open-meteo.com/v1/search?name=" +
+      encodeURIComponent(city) + "&count=1&language=en&format=json"
+    );
+    const geoData = await geo.json();
+
+    if (!geoData.results || !geoData.results.length) {
+      throw new Error("City not found. Try another name.");
+    }
+
+    const location = geoData.results[0];
+
+    const response = await fetch(
+      "https://api.open-meteo.com/v1/forecast?latitude=" +
+      location.latitude + "&longitude=" + location.longitude +
+      "&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m&timezone=auto"
+    );
+
+    const data = await response.json();
+    const w = data.current;
+    const code = w.weather_code;
+
+    let condition = "Clear sky";
+    let icon = "☀️";
+
+    if ([1,2].includes(code)) { condition = "Partly cloudy"; icon = "🌤️"; }
+    else if (code === 3) { condition = "Overcast"; icon = "☁️"; }
+    else if ([45,48].includes(code)) { condition = "Foggy"; icon = "🌫️"; }
+    else if ([51,53,55,61,63,65,80,81,82].includes(code)) { condition = "Rainy"; icon = "🌧️"; }
+    else if ([71,73,75,77,85,86].includes(code)) { condition = "Snowy"; icon = "❄️"; }
+    else if ([95,96,99].includes(code)) { condition = "Thunderstorm"; icon = "⛈️"; }
+
+    document.getElementById("place").textContent =
+      location.name + (location.country ? ", " + location.country : "");
+    document.getElementById("temp").textContent =
+      Math.round(w.temperature_2m) + "°C";
+    document.getElementById("icon").textContent = icon;
+    document.getElementById("condition").textContent = condition;
+    document.getElementById("humidity").textContent =
+      w.relative_humidity_2m + "%";
+    document.getElementById("wind").textContent =
+      w.wind_speed_10m + " km/h";
+
+    status.textContent = "Current weather updated successfully!";
+  } catch (error) {
+    status.textContent = error.message || "Unable to load weather.";
+  }
+}
+
+searchWeather();
+</script>
+</body>
+</html>
