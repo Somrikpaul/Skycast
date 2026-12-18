@@ -91,7 +91,10 @@ footer { text-align: center; margin-top: 30px; color: #d6eaff; font-size: 12px; 
       <div class="detail">💨 Wind<br><b id="wind">-- km/h</b></div>
     </div>
   </div>
-
+<section id="forecast" style="margin:25px 0;padding:20px;border-radius:20px;background:rgba(255,255,255,0.12);">
+  <h2 style="text-align:center;">5-Day Forecast</h2>
+  <div id="forecast-cards" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:12px;"></div>
+</section>
   <footer>
     Weather data by Open-Meteo · <a href="https://open-meteo.com/" style="color:white">Attribution</a>
     <br>Created by Somrik
@@ -157,7 +160,24 @@ const code = w.weather_code;
       w.relative_humidity_2m + "%";
     document.getElementById("wind").textContent =
       w.wind_speed_10m + " km/h";
+const daily = data.daily;
+const forecastBox = document.getElementById("forecast-cards");
 
+forecastBox.innerHTML = "";
+
+for (let i = 0; i < 5; i++) {
+  const date = new Date(daily.time[i] + "T00:00:00");
+  const day = date.toLocaleDateString("en-US", { weekday: "short" });
+
+  forecastBox.innerHTML += `
+    <div style="background:rgba(255,255,255,0.15);padding:12px;border-radius:14px;text-align:center;">
+      <b>${day}</b>
+      <p>🌤️</p>
+      <b>${Math.round(daily.temperature_2m_max[i])}°</b>
+      <p>${Math.round(daily.temperature_2m_min[i])}°</p>
+    </div>
+  `;
+  }
     status.textContent = "Current weather updated successfully!";
   } catch (error) {
     status.textContent = error.message || "Unable to load weather.";
