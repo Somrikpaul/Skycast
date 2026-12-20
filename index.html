@@ -100,7 +100,7 @@ footer { text-align: center; margin-top: 30px; color: #d6eaff; font-size: 12px; 
     </div>
   </div>
 <section id="forecast" style="margin:25px 0;padding:20px;border-radius:20px;background:rgba(255,255,255,0.12);">
-  <h2 style="text-align:center;">5-Day Forecast</h2>
+  <h2 style="text-align:center;">16-Day Weather Forecast</h2>
   <div id="forecast-cards" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:12px;"></div>
 </section>
   <footer>
@@ -235,10 +235,12 @@ footer { text-align: center; margin-top: 30px; color: #d6eaff; font-size: 12px; 
     const location = geoData.results[0];
 
     const response = await fetch(
-      "https://api.open-meteo.com/v1/forecast?latitude=" +
-      location.latitude + "&longitude=" + location.longitude +
-      "&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min&forecast_days=5&timezone=auto"
-    );
+    "https://api.open-meteo.com/v1/forecast?latitude=" +
+    location.latitude + "&longitude=" + location.longitude +
+    "&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m" +
+    "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum" +
+    "&forecast_days=16"
+);
 
     const data = await response.json();
 
@@ -273,18 +275,20 @@ const forecastBox = document.getElementById("forecast-cards");
 
 forecastBox.innerHTML = "";
 
-for (let i = 0; i < 5; i++) {
+for (let i = 0; i < 16; i++) {
   const date = new Date(daily.time[i] + "T00:00:00");
   const day = date.toLocaleDateString("en-US", { weekday: "short" });
 
   forecastBox.innerHTML += `
     <div style="background:rgba(255,255,255,0.15);padding:12px;border-radius:14px;text-align:center;">
-      <b>${day}</b>
-      <p>🌤️</p>
-      <b>${Math.round(daily.temperature_2m_max[i])}°</b>
-      <p>${Math.round(daily.temperature_2m_min[i])}°</p>
+        <b>${day}</b>
+        <p>☀️</p>
+        <b>High: ${Math.round(daily.temperature_2m_max[i])}°C</b>
+        <p>Low: ${Math.round(daily.temperature_2m_min[i])}°C</p>
+        <p>🌧️ Rain: ${daily.precipitation_probability_max[i] ?? "N/A"}%</p>
+        <p>💧 ${daily.precipitation_sum[i] ?? 0} mm</p>
     </div>
-  `;
+`;
   }
     status.textContent = "Current weather updated successfully!";
   } catch (error) {
