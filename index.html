@@ -74,13 +74,18 @@ footer { text-align: center; margin-top: 30px; color: #d6eaff; font-size: 12px; 
 <body>
 <div class="container">
   <h1>☀️ SkyCast</h1>
-  <p class="subtitle">Your weather, beautifully presented.</p>
 
   <div class="search">
-    <input id="city" placeholder="Enter a city..." value="Bhubaneswar">
+    <input
+        id="city"
+        placeholder="Search any city or place..."
+        oninput="showSuggestions()"
+        autocomplete="off"
+    >
     <button onclick="searchWeather()">Search</button>
-    <button onclick="getCurrentLocation()">📍 Current Location</button>
-  </div>
+</div>
+
+<div id="suggestions"></div>
 
   <p id="status">Welcome to SkyCast!</p>
 
@@ -158,7 +163,54 @@ footer { text-align: center; margin-top: 30px; color: #d6eaff; font-size: 12px; 
         }
     );
             }
-async function searchWeather() {
+  async function showSuggestions() {
+    const input = document.getElementById("city");
+    const box = document.getElementById("suggestions");
+    const query = input.value.trim();
+
+    box.innerHTML = "";
+
+    if (query.length < 2) return;
+
+    try {
+        const response = await fetch(
+            "https://geocoding-api.open-meteo.com/v1/search?name=" +
+            encodeURIComponent(query) +
+            "&count=5&language=en&format=json"
+        );
+
+        const data = await response.json();
+
+        if (!data.results) return;
+
+        data.results.forEach(place => {
+            const option = document.createElement("button");
+
+            option.textContent =
+                place.name +
+                (place.admin1 ? ", " + place.admin1 : "") +
+                (place.country ? ", " + place.country : "");
+
+            option.style.display = "block";
+            option.style.width = "100%";
+            option.style.padding = "12px";
+            option.style.textAlign = "left";
+            option.style.cursor = "pointer";
+
+            option.onclick = () => {
+                input.value = option.textContent;
+                box.innerHTML = "";
+                searchWeather();
+            };
+
+            box.appendChild(option);
+        });
+
+    } catch (error) {
+        console.log("Suggestion error:", error);
+    }
+              }
+  async function searchWeather() {
   const city = document.getElementById("city").value.trim();
   const status = document.getElementById("status");
 
