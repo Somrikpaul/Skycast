@@ -132,10 +132,14 @@ footer { text-align: center; margin-top: 30px; color: #d6eaff; font-size: 12px; 
                 const address = data.address;
 
                 const city = address.city ||
-                    address.town ||
-                    address.village ||
-                    address.suburb ||
-                    address.county;
+    address.town ||
+    address.village ||
+    address.municipality ||
+    address.city_district ||
+    address.suburb ||
+    address.county ||
+    address.state_district ||
+    address.state;
 
                 if (!city) {
                     throw new Error("Could not identify your city.");
